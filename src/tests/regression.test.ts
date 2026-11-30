@@ -1,10 +1,31 @@
-import { assert } from '@std/assert'
+import { assert, assertEquals } from '@std/assert'
+import { assertSpyCalls, stub } from '@std/testing/mock'
+import { loadBidsIgnore } from '../files/filetree.ts'
 import { pathsToTree } from '../files/filetree.test.ts'
+import { FileIgnoreRules } from '../files/ignore.ts'
 import { validate } from '../validators/bids.ts'
 import type { BIDSFile } from '../types/filetree.ts'
 import { StringOpener } from '../files/openers.test.ts'
 
 Deno.test('Regression tests', async (t) => {
+  await t.step('Report a .bidsignore directory as invalid', async () => {
+    const tree = pathsToTree(['/.bidsignore/ignored.txt'])
+    {
+      using log = stub(console, 'log')
+      await loadBidsIgnore(tree, new FileIgnoreRules([]))
+      assertSpyCalls(log, 0)
+    }
+    const result = await validate(tree, {
+      datasetPath: '/dataset',
+      debug: 'ERROR',
+      ignoreNiftiHeaders: true,
+      blacklistModalities: [],
+      datasetTypes: [],
+    })
+    const locations = result.issues.get({ code: 'NOT_INCLUDED' }).map((issue) => issue.location)
+    assertEquals(locations, ['/.bidsignore/', '/.bidsignore/ignored.txt'])
+  })
+
   await t.step('Verify ignored files in scans.tsv do not trigger error', async () => {
     const paths = [
       '/dataset_description.json',
