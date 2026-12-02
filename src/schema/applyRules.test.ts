@@ -106,3 +106,34 @@ Deno.test(
     assertEquals(context.dataset.issues.get({ code: 'CHECK_ERROR' }).length, 1)
   },
 )
+
+Deno.test('schema checks interpolate issue location, suggestion, and affected paths', () => {
+  const context = {
+    path: '/original.tsv',
+    entities: { sub: '01' },
+    dataset: { issues: new DatasetIssues() },
+  }
+  applyRules({
+    check: {
+      selectors: ['true'],
+      checks: ['false'],
+      issue: {
+        code: 'DEMO_{entities.sub}',
+        message: 'Check subject {entities.sub}',
+        level: 'warning',
+        location: '/sub-{entities.sub}/participants.tsv',
+        suggestion: 'Review {path} for sub-{entities.sub}.',
+        affects: ['/sub-{entities.sub}', '/participants.tsv', '/{unknown}'],
+      },
+    },
+  }, context)
+
+  const [issue] = context.dataset.issues.get({ code: 'DEMO_{entities.sub}' })
+  assert(issue)
+  assertEquals(issue.location, '/sub-01/participants.tsv')
+  assertEquals(issue.suggestion, 'Review /original.tsv for sub-01.')
+  assertEquals(issue.affects, ['/sub-01', '/participants.tsv', '/{unknown}'])
+  assertEquals(issue.severity, 'warning')
+  assertEquals(issue.rule, '.check')
+  assertEquals(context.dataset.issues.codeMessages.get(issue.code), 'Check subject 01')
+})
