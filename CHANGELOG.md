@@ -2,6 +2,43 @@
 
 <!-- scriv-insert-here -->
 
+<a id='changelog-3.1.0'></a>
+# 3.1.0 — 2026-12-02
+
+This release adds support for BIDS 1.11.2.
+
+## Added
+
+- Support for loading associated `scans.tsv` files.
+
+- Support for `associations.electrodes.name` and `associations.probes.probe_name`
+  in the validation context, to support BEP 32 validation.
+
+- `IssueError`, exported from `@bids/validator/issues`, wraps an `Issue` thrown by
+  file loaders. File openers may reject with one to report a finished issue.
+
+## Fixed
+
+- Data files outside of a datatype directory, such as `sub-01/sub-01_T1w.nii.gz`,
+  now raise `MISSING_DATATYPE`. ([#459](https://github.com/bids-standard/bids-validator/issues/459))
+
+- No longer returns false positive initial tsv column errors after erroring on loading columns.
+
+- `.bvec` files whose rows differ in length now raise `BVEC_ROW_LENGTH` instead of
+  being silently accepted.
+
+- `MULTIPLE_INHERITABLE_FILES` issues now report `affects` as a list of paths, as other
+  issues do.
+
+- An I/O error while reading a `.tsv` file no longer aborts validation with
+  `UnknownIssueCodeError`.
+
+- Read full columns of associated TSV files into `associations` context without
+  truncating to `--max-rows`. Various checks validate length or inclusion, and
+  this avoids false errors for large files. The exception is `associations.events`,
+  which can grow very large and is only checked for min/max onset, so it risks
+  at most a falsely passed bounds check.
+
 <a id='changelog-3.0.2'></a>
 # 3.0.2 — 2026-09-18
 
