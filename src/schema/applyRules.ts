@@ -1,5 +1,6 @@
 import type { GenericRule, GenericSchema, SchemaFields } from '../types/schema.ts'
 import type { Severity } from '../types/issues.ts'
+import { BIDSFile, FileTree } from '../types/filetree.ts'
 import type { BIDSContext } from './context.ts'
 import { contextFunction, formatter, prepareContext } from './expressionLanguage.ts'
 import { logger } from '../utils/logger.ts'
@@ -150,20 +151,30 @@ function mapEvalCheck(statements: string[], context: BIDSContext): boolean {
   return statements.every((x) => _evalCheck(x, context))
 }
 
-/** Substitute data references in issue details, leaving unknown placeholders intact. */
+/** In addition to plain data, expose known read-only properties of the validator context. */
+function issueDetailProperty(value: object, key: string, context: BIDSContext): unknown {
+  if (
+    (value === context && ['path', 'size', 'datasetPath'].includes(key)) ||
+    (value === context.dataset && key === 'dataset_description') ||
+    (value instanceof BIDSFile && ['ignored', 'size', 'parent'].includes(key)) ||
+    (value instanceof FileTree && ['ignored', 'parent'].includes(key))
+  ) {
+    return Reflect.get(value, key)
+  }
+  return Object.getOwnPropertyDescriptor(value, key)?.value
+}
+
+/** Substitute data references and array indices, leaving unknown placeholders intact. */
 function formatIssueDetail(text: string, context: BIDSContext): string {
   return text.replace(
-    /\{([a-zA-Z_][\w]*(?:\.[a-zA-Z_][\w]*)*)\}/g,
+    /\{([a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*|\[\d+\])*)\}/g,
     (placeholder, path: string) => {
       let value: unknown = context
-      for (const key of path.split('.')) {
-        if (value === context && key === 'path') {
-          value = context.path
-        } else if (typeof value === 'object' && value !== null) {
-          value = Object.getOwnPropertyDescriptor(value, key)?.value
-        } else {
+      for (const key of path.replace(/\[(\d+)\]/g, '.$1').split('.')) {
+        if (typeof value !== 'object' || value === null) {
           return placeholder
         }
+        value = issueDetailProperty(value, key, context)
       }
       return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
         ? String(value)
@@ -189,7 +200,11 @@ function _evalRuleChecks(
         suggestion: typeof rule.issue.suggestion === 'string'
           ? formatIssueDetail(rule.issue.suggestion, context)
           : undefined,
-        affects: rule.issue.affects?.map((path) => formatIssueDetail(path, context)),
+        affects: Array.isArray(rule.issue.affects)
+          ? rule.issue.affects.filter((path) => typeof path === 'string').map((path) =>
+            formatIssueDetail(path, context)
+          )
+          : undefined,
         rule: schemaPath,
         severity: rule.issue.level as Severity,
       }, format(context))
