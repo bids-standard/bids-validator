@@ -2,6 +2,9 @@
 import { assert, assertEquals } from '@std/assert'
 import { applyRules, evalCheck } from './applyRules.ts'
 import { DatasetIssues } from '../issues/datasetIssues.ts'
+import { BIDSContext, BIDSContextDataset } from './context.ts'
+import { pathsToTree } from '../files/filetree.test.ts'
+import { StringOpener } from '../files/openers.test.ts'
 
 const ruleContextData = [
   {
@@ -136,4 +139,32 @@ Deno.test('schema checks interpolate issue location, suggestion, and affected pa
   assertEquals(issue.severity, 'warning')
   assertEquals(issue.rule, '.check')
   assertEquals(context.dataset.issues.codeMessages.get(issue.code), 'Check subject 01')
+})
+
+Deno.test('issue details can read standard context getters and array elements', async () => {
+  const path = '/sub-01/sub-01_context.tsv'
+  const tree = pathsToTree([path])
+  const file = tree.get(path.slice(1))
+  file.opener = new StringOpener('label\ntrial\n')
+  const context = new BIDSContext(file, new BIDSContextDataset({ tree }))
+  await context.loaded
+
+  applyRules({
+    check: {
+      selectors: ['true'],
+      checks: ['false'],
+      issue: {
+        code: 'DEMO',
+        message: 'Check input',
+        location: '{file.parent.path}',
+        suggestion: 'Check {dataset.dataset_description.DatasetType}: {size} bytes.',
+        affects: ['{columns.label[0]}', '{file.ignored}', '{unknown}'],
+      },
+    },
+  }, context)
+
+  const [issue] = context.dataset.issues.get({ code: 'DEMO' })
+  assertEquals(issue.location, '/sub-01')
+  assertEquals(issue.suggestion, `Check raw: ${file.size} bytes.`)
+  assertEquals(issue.affects, ['trial', 'false', '{unknown}'])
 })
