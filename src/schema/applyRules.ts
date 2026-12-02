@@ -150,6 +150,28 @@ function mapEvalCheck(statements: string[], context: BIDSContext): boolean {
   return statements.every((x) => _evalCheck(x, context))
 }
 
+/** Substitute data references in issue details, leaving unknown placeholders intact. */
+function formatIssueDetail(text: string, context: BIDSContext): string {
+  return text.replace(
+    /\{([a-zA-Z_][\w]*(?:\.[a-zA-Z_][\w]*)*)\}/g,
+    (placeholder, path: string) => {
+      let value: unknown = context
+      for (const key of path.split('.')) {
+        if (value === context && key === 'path') {
+          value = context.path
+        } else if (typeof value === 'object' && value !== null) {
+          value = Object.getOwnPropertyDescriptor(value, key)?.value
+        } else {
+          return placeholder
+        }
+      }
+      return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+        ? String(value)
+        : placeholder
+    },
+  )
+}
+
 function _evalRuleChecks(
   rule: GenericRule,
   context: BIDSContext,
@@ -161,7 +183,13 @@ function _evalRuleChecks(
       const format = formatter(rule.issue.message)
       context.dataset.issues.add({
         code: rule.issue.code,
-        location: context.path,
+        location: typeof rule.issue.location === 'string'
+          ? formatIssueDetail(rule.issue.location, context)
+          : context.path,
+        suggestion: typeof rule.issue.suggestion === 'string'
+          ? formatIssueDetail(rule.issue.suggestion, context)
+          : undefined,
+        affects: rule.issue.affects?.map((path) => formatIssueDetail(path, context)),
         rule: schemaPath,
         severity: rule.issue.level as Severity,
       }, format(context))
