@@ -25,6 +25,23 @@ Or compile a bundled binary:
 deno compile -ERWN -o bids-validator jsr:@bids/validator
 ```
 
+### Linux systems with an older glibc
+
+If Deno reports a missing `GLIBC_*` version on an older Linux system, you can
+run the validator in the published [Docker image][] with its own runtime.
+Mount the dataset read-only, replacing `/path/to/dataset` with its absolute
+path on the host:
+
+```sh
+docker run --rm -v "/path/to/dataset:/data:ro" bids/validator /data
+```
+
+On clusters that provide [Apptainer][], the same image can be run with:
+
+```sh
+apptainer run --bind "/path/to/dataset:/data:ro" docker://bids/validator /data
+```
+
 ## Usage
 
 The BIDS Validator takes a single dataset as input:
@@ -96,6 +113,8 @@ Pass the `--json` flag to see the issues in detail.
 
 [Deno]: https://deno.com/
 [Deno - Installation]: https://docs.deno.com/runtime/getting_started/installation/
+[Docker image]: https://hub.docker.com/r/bids/validator
+[Apptainer]: https://apptainer.org/docs/user/main/docker_and_oci.html
 [JSON]: https://www.json.org/json-en.html
 [BIDS Schema]: https://bidsschematools.readthedocs.io
 [stdin]: https://en.wikipedia.org/wiki/Standard_streams
