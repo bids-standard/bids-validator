@@ -271,9 +271,13 @@ function extensionMismatch(
     Array.isArray(rule.extensions) &&
     !rule.extensions.includes(context.extension)
   ) {
+    const description = context.extension
+      ? `Extension ${context.extension} is invalid.`
+      : 'File has no extension.'
     context.dataset.issues.add({
       code: 'EXTENSION_MISMATCH',
       location: context.path,
+      issueMessage: `${description} Allowed extensions: ${rule.extensions.join(', ')}`,
       rule: path,
     })
   }
