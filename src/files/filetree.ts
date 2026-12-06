@@ -117,9 +117,9 @@ export function subtree(filetree: FileTree): Promise<FileTree> {
  */
 export async function loadBidsIgnore(tree: FileTree, ignore: FileIgnoreRules): Promise<FileTree> {
   const bidsignore = tree.get('.bidsignore')
-  if (bidsignore) {
+  if (bidsignore instanceof BIDSFile) {
     try {
-      ignore.add(await readBidsIgnore(bidsignore as BIDSFile))
+      ignore.add(await readBidsIgnore(bidsignore))
     } catch (err) {
       console.log(`Failed to read '.bidsignore' file with the following error:\n${err}`)
     }
