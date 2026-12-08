@@ -91,6 +91,7 @@ const formatType = new EnumType<string>(['text', 'json', 'json_pp'])
 // deno-lint-ignore no-explicit-any
 export const validateCommand: Command<void, void, any, string[], void> = new Command()
   .name('bids-validator')
+  .help({ maxWidth: 150 })
   .type('debugLevel', new EnumType(LogLevelNames))
   .description(
     'This tool checks if a dataset in a given directory is compatible with the Brain Imaging Data Structure specification. To learn more about Brain Imaging Data Structure visit http://bids.neuroimaging.io',
