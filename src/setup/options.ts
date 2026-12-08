@@ -197,7 +197,6 @@ export async function parseOptions(
     colors.setColorEnabled(false)
   }
   const { args, options } = await validateCommand.version(version)
-    .help({ colors: colors.getColorEnabled() })
     .parse(argumentOverride)
   return {
     datasetPath: args[0],
