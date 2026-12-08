@@ -15,16 +15,21 @@ is needed to verify the validity of the dataset.
 ## Finding issue codes for your version
 
 Use `bids-validator /path/to/dataset --json` to see the `code` and any
-`subCode` reported by the installed validator. Use those exact strings when
-configuring the severity of an issue. Codes in older configurations can differ
-from the codes returned by the current validator.
+`subCode` emitted for a dataset. In a [configuration file][severity-config],
+match the issue's `code` and optionally its `subCode`. For example,
+`{"code": "SIDECAR_KEY_REQUIRED", "subCode": "RepetitionTime"}` matches only
+that missing sidecar key.
 
-The validator defines its built-in codes in
+The Deno validator defines its built-in codes in
 [`src/issues/list.ts`](https://github.com/bids-standard/bids-validator/blob/main/src/issues/list.ts).
-For an older installation, use `bids-validator --version` and open that file
-at the matching release tag. The schema and external validators can supply
-additional issue codes, so the JSON output remains the source for a particular
-validation result.
+Run `bids-validator --version` and view the source at the matching release tag.
+Older releases may organize this source differently. To look for schema-defined
+codes, inspect the `issue.code` fields under `rules` in the BIDS schema used for
+validation, including its `rules.checks` entries. A schema rule can emit an issue
+only when the validator supports that rule and its conditions apply to the dataset.
+See [External validators](#external-validators) for codes from other tools.
+
+[severity-config]: command-line.md#configuration-file
 
 ## Issue model
 
