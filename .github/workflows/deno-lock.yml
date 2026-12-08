@@ -20,6 +20,8 @@ env:
 jobs:
   update:
     runs-on: ubuntu-slim
+    # Do not open PRs against forks unless explicitly requested
+    if: github.repository_owner == 'bids-standard' || github.event_name == 'workflow_dispatch'
     permissions:
       contents: write
       pull-requests: write
