@@ -96,3 +96,29 @@ Deno.test('test datatype directory', async (t) => {
     }
   })
 })
+
+Deno.test('extension mismatch suggests allowed spellings', async () => {
+  const uppercase = '/sub-01/ieeg/sub-01_task-rest_ieeg.EDF'
+  const lowercase = '/sub-01/ieeg/sub-01_task-rest_ieeg.edf'
+  const extensionless = '/sub-01/ieeg/sub-01_task-other_ieeg'
+  const tree = pathsToTree([uppercase, lowercase, extensionless])
+  const dsContext = new BIDSContextDataset({ tree, schema: schema as unknown as Schema })
+
+  for (const path of [uppercase, lowercase, extensionless]) {
+    const context = await makeBIDSContext(findFile(tree, path), dsContext, tree)
+    filenameIdentify(schema, context)
+    filenameValidate(schema, context)
+  }
+
+  const issues = dsContext.issues.get({ location: uppercase, code: 'EXTENSION_MISMATCH' })
+  assertEquals(issues.length, 1)
+  assertEquals(issues[0].issueMessage?.includes('.EDF'), true)
+  assertEquals(issues[0].issueMessage?.includes('.edf'), true)
+  assertEquals(dsContext.issues.get({ location: lowercase, code: 'EXTENSION_MISMATCH' }), [])
+  const noExtensionIssues = dsContext.issues.get({
+    location: extensionless,
+    code: 'EXTENSION_MISMATCH',
+  })
+  assertEquals(noExtensionIssues.length, 1)
+  assertEquals(noExtensionIssues[0].issueMessage?.startsWith('File has no extension.'), true)
+})
