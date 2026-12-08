@@ -12,6 +12,20 @@ Warnings are emitted when BIDS specification recommendations are not followed,
 as well as cases where a common problem may be present, and user attention
 is needed to verify the validity of the dataset.
 
+## Finding issue codes for your version
+
+Use `bids-validator /path/to/dataset --json` to see the `code` and any
+`subCode` reported by the installed validator. Use those exact strings when
+configuring the severity of an issue. Codes in older configurations can differ
+from the codes returned by the current validator.
+
+The validator defines its built-in codes in
+[`src/issues/list.ts`](https://github.com/bids-standard/bids-validator/blob/main/src/issues/list.ts).
+For an older installation, use `bids-validator --version` and open that file
+at the matching release tag. The schema and external validators can supply
+additional issue codes, so the JSON output remains the source for a particular
+validation result.
+
 ## Issue model
 
 Every issue has a code indicating the issue type, a location indicating
