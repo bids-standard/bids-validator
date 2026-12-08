@@ -1,6 +1,7 @@
 import { LogLevelNames } from '@std/log'
 import type { LevelName } from '@std/log'
 import { Command, EnumType } from '@cliffy/command'
+import * as colors from '@std/fmt/colors'
 import { getVersion } from '../version.ts'
 import type { Issue, Severity } from '../types/issues.ts'
 import { schema } from '@bids/schema'
@@ -159,6 +160,11 @@ export const validateCommand: Command<void, void, any, string[], void> = new Com
     'Validate files from a git tree instead of the filesystem. Optional ref defaults to HEAD.',
   )
 
+/** Detect whether to color output, absent `--color` or `--no-color` */
+function detectColor(): boolean {
+  return Deno.stdout.isTerminal() || !!Deno.env.get('FORCE_COLOR')
+}
+
 // Disabling color output is only available in Deno
 if (typeof Deno !== 'undefined') {
   validateCommand
@@ -166,7 +172,7 @@ if (typeof Deno !== 'undefined') {
       '--color, --no-color [color:boolean]',
       'Enable/disable color output (defaults to detected support)',
       {
-        default: Deno.stdout.isTerminal() || !!Deno.env.get('FORCE_COLOR'),
+        default: detectColor(),
       },
     )
 }
@@ -185,7 +191,13 @@ export async function parseOptions(
   argumentOverride: string[] = Deno.args,
 ): Promise<ValidatorOptions> {
   const version = await getVersion()
+  // --help and --version print and exit during parsing, before --color can be applied.
+  // Disable colors only, so NO_COLOR is still respected.
+  if (!detectColor()) {
+    colors.setColorEnabled(false)
+  }
   const { args, options } = await validateCommand.version(version)
+    .help({ colors: colors.getColorEnabled() })
     .parse(argumentOverride)
   return {
     datasetPath: args[0],
