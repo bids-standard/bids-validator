@@ -161,6 +161,22 @@ git push -u origin feat/short-desc
 
 Open PR, set base branch to `dev`.
 
+### Testing a BIDS extension proposal
+
+Make changes to the proposed BIDS rules in a branch of
+[bids-specification](https://github.com/bids-standard/bids-specification).
+With `bidsschematools` available, export the schema from that checkout and use
+it to validate an example dataset for the proposal:
+
+```console
+bst export --output schema.json
+bids-validator --schema "file://$PWD/schema.json" /path/to/example-dataset
+```
+
+Check both data that should pass and data that should trigger the new rules.
+Change the validator itself only when the proposed schema needs behavior that
+the existing validator does not support.
+
 ### What to include in a pull request
 
 #### Test-driven development
