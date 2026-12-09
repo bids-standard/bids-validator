@@ -75,6 +75,14 @@ export const bidsIssues: IssueDefinitionRecord = {
     severity: 'warning',
     reason: "A data file's JSON sidecar is missing a key listed as recommended.",
   },
+  JSON_KEY_DEPRECATED: {
+    severity: 'warning',
+    reason: 'A JSON file contains a key listed as deprecated.',
+  },
+  SIDECAR_KEY_DEPRECATED: {
+    severity: 'warning',
+    reason: "A data file's JSON sidecar contains a key listed as deprecated.",
+  },
   JSON_SCHEMA_VALIDATION_ERROR: {
     severity: 'error',
     reason: 'Invalid JSON sidecar file. The sidecar is not formatted according the schema.',
