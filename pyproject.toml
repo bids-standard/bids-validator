@@ -48,4 +48,4 @@ excludes = [".*"]
 
 [tool.codespell]
 skip = "*.lock,dist,data"
-ignore-words-list = ["particpants"]
+ignore-words-list = ["particpants", "ND"]
