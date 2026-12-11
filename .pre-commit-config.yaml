@@ -5,7 +5,7 @@ ci:
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0 # v6.0.0
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
     hooks:
       - id: check-json
       - id: check-toml
@@ -32,6 +32,6 @@ repos:
         pass_filenames: false
         additional_dependencies: [deno]
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0948b7db0bf782a0cf57e1f3ddf12a9a05ef6d40  # frozen: 0.13.12
+    rev: e32018497cb0b7ec9adbd7af761607d0d29ed4c0  # frozen: 0.13.14
     hooks:
       - id: uv-lock
