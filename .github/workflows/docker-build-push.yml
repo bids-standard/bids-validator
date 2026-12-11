@@ -12,6 +12,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 defaults:
   run:
     shell: bash
@@ -27,6 +30,7 @@ jobs:
           filter: blob:none
           # fetch-tags: true breaks on tags
           fetch-tags: ${{ !startsWith(github.ref, 'refs/tags/') }}
+          persist-credentials: false
 
       - name: Log in to Docker Hub
         if: github.event_name == 'push'
@@ -50,4 +54,6 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
 
       - name: Verify Docker image
-        run: docker run --rm ${{ fromJSON(steps.meta.outputs.json).tags[0] }} --version
+        run: docker run --rm ${STEPS_META_OUTPUTS_FIRST_TAGS} --version
+        env:
+          STEPS_META_OUTPUTS_FIRST_TAGS: ${{ fromJSON(steps.meta.outputs.json).tags[0] }}
