@@ -40,7 +40,7 @@
   },
   "imports": {
     "@ajv": "npm:ajv@8.20.0",
-    "@bids/schema": "jsr:@bids/schema@~1.2.7",
+    "@bids/schema": "jsr:@bids/schema@~2.0.1",
     "@bradenmacdonald/s3-lite-client": "jsr:@bradenmacdonald/s3-lite-client@^1.0.1",
     "@cliffy/command": "jsr:@cliffy/command@^1.3.1",
     "@cliffy/table": "jsr:@cliffy/table@^1.3.1",
