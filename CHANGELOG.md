@@ -2,6 +2,22 @@
 
 <!-- scriv-insert-here -->
 
+<a id='changelog-3.1.1'></a>
+# 3.1.1 — 2026-12-11
+
+## Fixed
+
+- `--version` and `--help` no longer print ANSI color codes when output is not a terminal,
+  such as when piped or captured with `$(bids-validator --version)`.
+
+- Extension mismatch errors now show the allowed spellings for the matching filename rule.
+
+## Infrastructure
+
+- Replaced the Cliffy fork with upstream `@cliffy/command` and `@cliffy/table` 1.3.1.
+
+- Run automatic dependency updates on the upstream repository only.
+
 <a id='changelog-3.1.0'></a>
 # 3.1.0 — 2026-12-02
 
