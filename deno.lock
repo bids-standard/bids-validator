@@ -1,7 +1,7 @@
 {
   "version": "5",
   "specifiers": {
-    "jsr:@bids/schema@~1.2.7": "1.2.7",
+    "jsr:@bids/schema@~2.0.1": "2.0.1",
     "jsr:@bradenmacdonald/s3-lite-client@^1.0.1": "1.0.1",
     "jsr:@cliffy/command@^1.3.1": "1.3.1",
     "jsr:@cliffy/flags@^1.3.1": "1.3.1",
@@ -40,16 +40,16 @@
     "npm:esbuild-plugins-node-modules-polyfill@*": "1.7.1_esbuild@0.25.10",
     "npm:hash-wasm@^4.13.0": "4.13.0",
     "npm:hed-validator@4.2": "4.2.0",
-    "npm:ignore@^7.0.16": "7.0.16",
+    "npm:ignore@^7.0.17": "7.0.17",
     "npm:isomorphic-git@^1.44.17": "1.44.17",
     "npm:marked@^17.0.6": "17.0.6",
     "npm:nifti-reader-js@~0.8.1": "0.8.1",
     "npm:pluralize@8": "8.0.0",
-    "npm:supports-hyperlinks@^4.6.0": "4.6.0"
+    "npm:supports-hyperlinks@5": "5.0.0"
   },
   "jsr": {
-    "@bids/schema@1.2.7": {
-      "integrity": "b51adc0399077001ea2455292a5891e7d8d5c298882dd563c173c2bf5a952560"
+    "@bids/schema@2.0.1": {
+      "integrity": "d2923bbb2d6f577b972d3692b7cb5ce8e5ac26cb529ebcfc67dd0c7203d990f7"
     },
     "@bradenmacdonald/s3-lite-client@1.0.1": {
       "integrity": "c1c1777ca98576ece3440adf5f2e6262d99d5e9efcb5ab41868adff141287315"
@@ -583,8 +583,8 @@
     "ignore@5.3.2": {
       "integrity": "sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g=="
     },
-    "ignore@7.0.16": {
-      "integrity": "sha512-52N+Y4HRMOJmbLmr+DqO4iSRyyB7N52gm7PWCT6h0p978+oKbqHCB7gIJIwZvBUsjlSdWbrBFqUSmIFNZMpn0A=="
+    "ignore@7.0.17": {
+      "integrity": "sha512-0c3zcBRlWmcKhcIQWckzkYncJRv5HHB8O32wO/FcWL8DDXWDJgiEF6SX9ThbTv5h/eZ+xJK+VvDjjQ+cQJhp3Q=="
     },
     "inherits@2.0.4": {
       "integrity": "sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ=="
@@ -755,11 +755,11 @@
     "strnum@2.3.0": {
       "integrity": "sha512-ums3KNd42PGyx5xaoVTO1mjU1bH3NpY4vsrVlnv9PNGqQj8wd7rJ6nEypLrJ7z5vxK5RP0yMLo6J/Gsm62DI5Q=="
     },
-    "supports-color@10.2.2": {
-      "integrity": "sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g=="
+    "supports-color@11.0.0": {
+      "integrity": "sha512-/zyImLdxhdygBIaVX0xTlQhKaCDLCrm665aqHk8xqK/Pa6k61fL6gwQGQq1k31yNyz6x55PppQgF2DMyPQa5xw=="
     },
-    "supports-hyperlinks@4.6.0": {
-      "integrity": "sha512-FL/q/YePS4tFFTNiBOR+zPk2ZrKheqNtmTJ/9OUZ4e1wKHJofDbGQSmSsxS0XNnabSkqexryCaXGvEKz1vf9UQ==",
+    "supports-hyperlinks@5.0.0": {
+      "integrity": "sha512-+pKvWs0acYGnQAmn6UREXABwb/fsQfmGQgB/QnRP874122adqN0hvXZlOtT33czD77w3xNqmhSyY2jxoVgcTpg==",
       "dependencies": [
         "has-flag",
         "supports-color"
@@ -898,7 +898,7 @@
   },
   "workspace": {
     "dependencies": [
-      "jsr:@bids/schema@~1.2.7",
+      "jsr:@bids/schema@~2.0.1",
       "jsr:@bradenmacdonald/s3-lite-client@^1.0.1",
       "jsr:@cliffy/command@^1.3.1",
       "jsr:@cliffy/table@^1.3.1",
@@ -917,12 +917,12 @@
       "npm:ansi-escapes@^7.3.0",
       "npm:hash-wasm@^4.13.0",
       "npm:hed-validator@4.2",
-      "npm:ignore@^7.0.16",
+      "npm:ignore@^7.0.17",
       "npm:isomorphic-git@^1.44.17",
       "npm:marked@^17.0.6",
       "npm:nifti-reader-js@~0.8.1",
       "npm:pluralize@8",
-      "npm:supports-hyperlinks@^4.6.0"
+      "npm:supports-hyperlinks@5"
     ]
   }
 }
