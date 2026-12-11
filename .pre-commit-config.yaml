@@ -31,3 +31,7 @@ repos:
         entry: deno lint
         pass_filenames: false
         additional_dependencies: [deno]
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0948b7db0bf782a0cf57e1f3ddf12a9a05ef6d40  # frozen: 0.13.12
+    hooks:
+      - id: uv-lock
