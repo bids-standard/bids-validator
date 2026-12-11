@@ -6,7 +6,7 @@ authors = [
 ]
 dependencies = ["deno>=2.5.0"]
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 classifiers = [
@@ -45,3 +45,7 @@ distribution = true
 [tool.pdm.build]
 source-includes = ["src/", "deno.json", "deno.lock"]
 excludes = [".*"]
+
+[tool.codespell]
+skip = "*.lock,dist,data"
+ignore-words-list = ["particpants", "ND"]

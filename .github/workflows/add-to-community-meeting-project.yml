@@ -8,6 +8,13 @@ on:
     types:
       - labeled
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   add-to-project:
     name: Add issue/PR to project
@@ -15,7 +22,7 @@ jobs:
     if: github.event.label.name == 'community-meeting'
     steps:
       - name: Add to project
-        uses: actions/add-to-project@v1.0.2
+        uses: actions/add-to-project@f2c1f1fa649a891be84948ea89b5dfba1526ef05 # v2.0.1
         with:
           project-url: https://github.com/orgs/bids-standard/projects/23
           github-token: ${{ secrets.ADD_TO_PROJECT_PAT }}
