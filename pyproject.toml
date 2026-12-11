@@ -45,3 +45,7 @@ distribution = true
 [tool.pdm.build]
 source-includes = ["src/", "deno.json", "deno.lock"]
 excludes = [".*"]
+
+[tool.codespell]
+skip = "*.lock,dist,data"
+ignore-words-list = ["particpants"]
