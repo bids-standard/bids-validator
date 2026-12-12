@@ -202,8 +202,14 @@ function evalJsonCheck(
     const keyName: string = metadataDef.name
     const value = json[keyName]
     const issueMessage = `Field description: ${metadataDef.description}`
+    const deprecated = isDeprecatedField(requirement)
 
     if (value === undefined) {
+      // Deprecated fields are only reported when they are present; a missing
+      // field is not a problem (it cannot be "fixed" by adding it).
+      if (deprecated) {
+        continue
+      }
       const severity = getFieldSeverity(requirement, context)
       if (!severity || severity === 'ignore') {
         continue
@@ -264,6 +270,19 @@ function evalJsonCheck(
       continue
     }
 
+    if (deprecated) {
+      const keyType = sidecarRule ? 'SIDECAR_KEY' : 'JSON_KEY'
+      context.dataset.issues.add({
+        code: `${keyType}_DEPRECATED`,
+        subCode: keyName,
+        location,
+        severity: getFieldSeverity(requirement, context),
+        rule: schemaPath,
+        issueMessage,
+        affects,
+      })
+    }
+
     const validate = compile(metadataDef)
     if (!validate(value)) {
       for (const err of validate.errors as DefinedError[]) {
@@ -283,6 +302,12 @@ function evalJsonCheck(
   }
 }
 
+function isDeprecatedField(requirement: string | SchemaFields): boolean {
+  return typeof requirement === 'string'
+    ? requirement === 'deprecated'
+    : requirement.level === 'deprecated'
+}
+
 /**
  * JSON Field checks have conditions where their requirement levels can
  * change based on some other field. This function resolves the severity
@@ -298,6 +323,7 @@ function getFieldSeverity(
     required: 'error',
     optional: 'ignore',
     prohibited: 'ignore',
+    deprecated: 'warning',
   }
   let severity: Severity = 'ignore'
 

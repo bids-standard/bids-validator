@@ -106,3 +106,123 @@ Deno.test(
     assertEquals(context.dataset.issues.get({ code: 'CHECK_ERROR' }).length, 1)
   },
 )
+
+const deprecatedFieldSchema = {
+  objects: {
+    metadata: {
+      AcquisitionDuration: {
+        name: 'AcquisitionDuration',
+        description: 'Duration (in seconds) of scan acquisition.',
+        type: 'number',
+      },
+      DelayTime: {
+        name: 'DelayTime',
+        description: 'Delay after the scanner trigger.',
+        type: 'number',
+      },
+      RepetitionTime: {
+        name: 'RepetitionTime',
+        description: 'The time in seconds between the beginning of two successive volumes.',
+        type: 'number',
+      },
+      TaskName: {
+        name: 'TaskName',
+        description: 'Name of the task.',
+        type: 'string',
+      },
+      ProhibitedField: {
+        name: 'ProhibitedField',
+        description: 'A field that is prohibited for this rule.',
+        type: 'string',
+      },
+    },
+  },
+  rules: {
+    sidecars: {
+      func: {
+        MRIFuncTimingParameters: {
+          selectors: ['suffix == "bold"'],
+          fields: {
+            AcquisitionDuration: { level: 'deprecated' },
+            DelayTime: 'optional',
+            RepetitionTime: 'recommended',
+            TaskName: 'required',
+            ProhibitedField: 'prohibited',
+          },
+        },
+      },
+    },
+    json: {
+      DeprecatedJsonKey: {
+        selectors: ['true'],
+        fields: {
+          AcquisitionDuration: { level: 'deprecated' },
+        },
+      },
+    },
+  },
+}
+
+function deprecatedTestContext(
+  { sidecar = {}, json = {} }: {
+    sidecar?: Record<string, unknown>
+    json?: Record<string, unknown>
+  } = {},
+) {
+  return {
+    path: '/sub-01/func/sub-01_task-rest_bold.nii',
+    extension: '.nii',
+    suffix: 'bold',
+    sidecar,
+    json,
+    sidecarKeyOrigin: Object.fromEntries(
+      Object.keys(sidecar).map((key) => [key, '/sub-01/func/sub-01_task-rest_bold.json']),
+    ),
+    dataset: {
+      issues: new DatasetIssues(),
+      dataset_description: { DatasetType: 'raw' },
+      sidecarKeyValidated: new Set<string>(),
+    },
+  }
+}
+
+Deno.test('present deprecated sidecar field warns', () => {
+  const context = deprecatedTestContext({ sidecar: { AcquisitionDuration: 10 } })
+  applyRules(deprecatedFieldSchema, context)
+  const deprecated = context.dataset.issues.get({ code: 'SIDECAR_KEY_DEPRECATED' })
+  assertEquals(deprecated.length, 1)
+  assertEquals(deprecated[0].subCode, 'AcquisitionDuration')
+  assertEquals(deprecated[0].severity, 'warning')
+  assertEquals(deprecated[0].rule, 'rules.sidecars.func.MRIFuncTimingParameters')
+  assertEquals(context.dataset.issues.get({ code: 'JSON_KEY_DEPRECATED' }).length, 0)
+})
+
+Deno.test('present deprecated JSON field warns', () => {
+  const context = deprecatedTestContext({ json: { AcquisitionDuration: 10 } })
+  context.path = '/dataset_description.json'
+  context.extension = '.json'
+  applyRules(deprecatedFieldSchema, context)
+  const deprecated = context.dataset.issues.get({ code: 'JSON_KEY_DEPRECATED' })
+  assertEquals(deprecated.length, 1)
+  assertEquals(deprecated[0].subCode, 'AcquisitionDuration')
+  assertEquals(deprecated[0].severity, 'warning')
+  assertEquals(context.dataset.issues.get({ code: 'SIDECAR_KEY_DEPRECATED' }).length, 0)
+})
+
+Deno.test('missing deprecated sidecar field does not warn', () => {
+  const context = deprecatedTestContext()
+  applyRules(deprecatedFieldSchema, context)
+  assertEquals(context.dataset.issues.get({ code: 'SIDECAR_KEY_DEPRECATED' }).length, 0)
+  assertEquals(context.dataset.issues.get({ code: 'JSON_KEY_DEPRECATED' }).length, 0)
+})
+
+Deno.test('present non-deprecated fields keep their existing behavior', () => {
+  const context = deprecatedTestContext({
+    sidecar: { DelayTime: 1, RepetitionTime: 2, TaskName: 'rest', ProhibitedField: 'x' },
+  })
+  applyRules(deprecatedFieldSchema, context)
+  assertEquals(context.dataset.issues.get({ code: 'SIDECAR_KEY_DEPRECATED' }).length, 0)
+  assertEquals(context.dataset.issues.get({ code: 'SIDECAR_KEY_RECOMMENDED' }).length, 0)
+  assertEquals(context.dataset.issues.get({ code: 'SIDECAR_KEY_REQUIRED' }).length, 0)
+  assertEquals(context.dataset.issues.get({ code: 'JSON_SCHEMA_VALIDATION_ERROR' }).length, 0)
+})
