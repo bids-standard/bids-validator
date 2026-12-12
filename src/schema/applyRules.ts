@@ -233,13 +233,16 @@ function evalJsonCheck(
       } else {
         const keyType = sidecarRule ? 'SIDECAR_KEY' : 'JSON_KEY'
         const level = severity === 'error' ? 'REQUIRED' : 'RECOMMENDED'
+        const detail = sidecarRule && level === 'REQUIRED' && context.noApplicableSidecar
+          ? `No applicable JSON sidecar was found. ${issueMessage}`
+          : issueMessage
         context.dataset.issues.add({
           code: `${keyType}_${level}`,
           subCode: keyName,
           location: context.path,
           severity,
           rule: schemaPath,
-          issueMessage,
+          issueMessage: detail,
         })
       }
 
