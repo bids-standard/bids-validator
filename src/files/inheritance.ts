@@ -82,9 +82,12 @@ export function* walkBack<T extends string[]>(
 
 export async function readSidecars(
   source: BIDSFile,
+  onCandidate?: () => void,
 ): Promise<Map<string, Record<string, unknown>>> {
   const ret: Map<string, Record<string, unknown>> = new Map()
   for (const file of walkBack(source)) {
+    // Count matching files even if their JSON fails to parse.
+    onCandidate?.()
     try {
       ret.set(file.path, await loadJSON(file))
     } catch (e: unknown) {

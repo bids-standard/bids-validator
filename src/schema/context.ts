@@ -130,6 +130,8 @@ export class BIDSContext implements Context {
   extension: string
   modality: string
   sidecar: Record<string, unknown>
+  /** True only when a completed inheritance search found no applicable JSON. */
+  noApplicableSidecar = false
   associations: Associations
   columns: Record<string, string[]>
   json: Record<string, unknown>
@@ -201,9 +203,13 @@ export class BIDSContext implements Context {
     if (this.extension === '.json') {
       return
     }
+    this.noApplicableSidecar = false
+    let foundCandidate = false
     let sidecars: Map<string, Record<string, unknown>>
     try {
-      sidecars = await readSidecars(this.file)
+      sidecars = await readSidecars(this.file, () => {
+        foundCandidate = true
+      })
     } catch (error: unknown) {
       if (error instanceof IssueError) {
         this.dataset.issues.add(error.issue)
@@ -212,6 +218,7 @@ export class BIDSContext implements Context {
         throw error
       }
     }
+    this.noApplicableSidecar = !foundCandidate
     for (const [path, json] of sidecars.entries()) {
       const overrides = Object.keys(this.sidecar).filter((x) => Object.hasOwn(json, x))
       for (const key of overrides) {
