@@ -41,7 +41,7 @@
     "npm:hash-wasm@^4.13.0": "4.13.0",
     "npm:hed-validator@4.2": "4.2.0",
     "npm:ignore@^7.0.17": "7.0.17",
-    "npm:isomorphic-git@^1.44.17": "1.44.17",
+    "npm:isomorphic-git@^1.45.0": "1.45.0",
     "npm:marked@^17.0.6": "17.0.6",
     "npm:nifti-reader-js@~0.8.1": "0.8.1",
     "npm:pluralize@8": "8.0.0",
@@ -601,8 +601,8 @@
     "isarray@2.0.5": {
       "integrity": "sha512-xHjhDr3cNBK0BzdUJSPXZntQUx/mwMS5Rw4A7lPJ90XGAO6ISP/ePDNuo0vhqOZU+UD5JoodwCAAoZQd3FeAKw=="
     },
-    "isomorphic-git@1.44.17": {
-      "integrity": "sha512-jVTvfct/ZDqutRKOWSnTTLtbkKSXlvV5bWOkRpW143tsDfUxZsnNqSPq8BgNpsviuD9OuQ/1Sz8reNb/+daVSQ==",
+    "isomorphic-git@1.45.0": {
+      "integrity": "sha512-26V0SjdY7GdVKQDY0xQQZLn3NAq+5oVbrFPS5Ds3dTBPTjO5XuzikYf4gGhRnjc0kocS+Ru6vg6uK7m3TdyUFg==",
       "dependencies": [
         "async-lock",
         "clean-git-ref",
@@ -918,7 +918,7 @@
       "npm:hash-wasm@^4.13.0",
       "npm:hed-validator@4.2",
       "npm:ignore@^7.0.17",
-      "npm:isomorphic-git@^1.44.17",
+      "npm:isomorphic-git@^1.45.0",
       "npm:marked@^17.0.6",
       "npm:nifti-reader-js@~0.8.1",
       "npm:pluralize@8",
