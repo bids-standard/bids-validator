@@ -60,7 +60,7 @@
     "@std/testing": "jsr:@std/testing@^1.0.21",
     "@std/yaml": "jsr:@std/yaml@^1.3.0",
     "ansi-escapes": "npm:ansi-escapes@^7.3.0",
-    "isomorphic-git": "npm:isomorphic-git@^1.44.17",
+    "isomorphic-git": "npm:isomorphic-git@^1.45.0",
     "hash-wasm": "npm:hash-wasm@^4.13.0",
     "marked": "npm:marked@^17.0.6",
     "supports-hyperlinks": "npm:supports-hyperlinks@^5.0.0"
