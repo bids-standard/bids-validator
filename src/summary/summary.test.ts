@@ -1,5 +1,8 @@
 import { computeModalities, modalityPrettyLookup, Summary } from './summary.ts'
 import { assertEquals } from '@std/assert'
+import { pathToFile } from '../files/filetree.test.ts'
+import { UnicodeDecodeError } from '../files/streams.ts'
+import type { BIDSContext } from '../schema/context.ts'
 import { detectErrors } from './summary.ts'
 import type { ValidationResult } from '../types/validation-result.ts'
 import { DatasetIssues } from '../issues/datasetIssues.ts'
@@ -15,6 +18,14 @@ Deno.test('Summary class and helper functions', async (t) => {
       (x) => modalityPrettyLookup[x],
     )
     assertEquals(computeModalities(modalitiesIn), modalitiesOut)
+  })
+  await t.step('update skips subject metadata if participants.tsv cannot be read', async () => {
+    const file = pathToFile('/participants.tsv')
+    file.text = () => Promise.reject(new UnicodeDecodeError('This file appears to be UTF-16'))
+    const summary = new Summary()
+    await summary.update({ file, entities: {}, datatype: '' } as unknown as BIDSContext)
+    assertEquals(summary.totalFiles, 1)
+    assertEquals(summary.subjectMetadata, [])
   })
 })
 
