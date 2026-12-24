@@ -151,7 +151,8 @@ export class Summary {
     }
 
     if (context.file.path.endsWith('participants.tsv')) {
-      const tsvContents = await context.file.text()
+      // Read errors are already reported as issues when the columns are loaded
+      const tsvContents = await context.file.text().catch(() => '')
       this.subjectMetadata = collectSubjectMetadata(tsvContents)
     }
   }
