@@ -1,5 +1,5 @@
 /* External */
-import { resolve } from '@std/path'
+import { dirname, resolve } from '@std/path'
 import * as colors from '@std/fmt/colors'
 /* Exported API */
 import { readFileTree } from './api/files/deno/mod.ts'
@@ -12,6 +12,18 @@ import { setupLogging } from './utils/logger.ts'
 import { parseOptions } from './setup/options.ts'
 /* Types */
 import type { Config, ValidationResult } from './api/validate/mod.ts'
+
+/** Write the validation output to `path`, creating its parent directories if they do not exist. */
+export function writeOutput(path: string, output: string): void {
+  try {
+    Deno.writeTextFileSync(path, output)
+  } catch (error) {
+    if (!(error instanceof Deno.errors.NotFound)) throw error
+    // Only create directories if needed, because write permission may be limited to the output file
+    Deno.mkdirSync(dirname(path), { recursive: true })
+    Deno.writeTextFileSync(path, output)
+  }
+}
 
 /**
  * Validation entrypoint intended for command line usage with Deno
@@ -56,7 +68,7 @@ export async function main(): Promise<ValidationResult> {
 
   if (options.outfile) {
     if (globalThis.Deno) {
-      Deno.writeTextFileSync(options.outfile, output_string)
+      writeOutput(options.outfile, output_string)
     } else {
       console.error('Output to file only supported in Deno runtime')
       console.log(output_string)
