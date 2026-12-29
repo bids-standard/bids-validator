@@ -40,6 +40,43 @@ Deno.test('test context LoadSidecar', async (t) => {
       2,
     )
   })
+  await t.step('Override warnings name the overriding file first', () => {
+    const [issue] = context.dataset.issues.get({
+      code: 'SIDECAR_FIELD_OVERRIDE',
+      subCode: 'rootOverwrite',
+    })
+    assertEquals(issue.location, '/sub-01/ses-01/anat/sub-01_ses-01_T1w.json')
+    assertEquals(
+      issue.issueMessage,
+      'Sidecar key defined in /sub-01/ses-01/anat/sub-01_ses-01_T1w.json ' +
+        'overrides previous value (root) from /T1w.json',
+    )
+  })
+})
+
+Deno.test('Repeating an identical value in a sidecar is not an override', async () => {
+  const tree = pathsToTree([
+    '/task-rest_bold.json',
+    '/sub-01/func/sub-01_task-rest_bold.nii.gz',
+    '/sub-01/func/sub-01_task-rest_bold.json',
+  ])
+  const root = tree.get('task-rest_bold.json') as BIDSFile
+  root.opener = new StringOpener(
+    '{"SliceTiming": [0, 0.5], "Filters": {"A": 1, "B": [2]}, "Changed": [0, 1]}',
+  )
+  const subject = tree.get('sub-01/func/sub-01_task-rest_bold.json') as BIDSFile
+  subject.opener = new StringOpener(
+    '{"SliceTiming": [0, 0.5], "Filters": {"B": [2], "A": 1}, "Changed": [1, 0]}',
+  )
+  const context = await makeBIDSContext(
+    tree.get('sub-01/func/sub-01_task-rest_bold.nii.gz') as BIDSFile,
+    undefined,
+    tree,
+  )
+  assertEquals(
+    context.dataset.issues.get({ code: 'SIDECAR_FIELD_OVERRIDE' }).map((x) => x.subCode),
+    ['Changed'],
+  )
 })
 
 Deno.test('BIDSContextDataset opaqueDirectories respects DatasetType', async (t) => {

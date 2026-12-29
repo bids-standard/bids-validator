@@ -1,3 +1,4 @@
+import { equal } from '@std/assert/equal'
 import type {
   Associations,
   Context,
@@ -215,15 +216,15 @@ export class BIDSContext implements Context {
     for (const [path, json] of sidecars.entries()) {
       const overrides = Object.keys(this.sidecar).filter((x) => Object.hasOwn(json, x))
       for (const key of overrides) {
-        if (json[key] !== this.sidecar[key]) {
+        if (!equal(json[key], this.sidecar[key])) {
           const overrideLocation = this.sidecarKeyOrigin[key]
           this.dataset.issues.add({
             code: 'SIDECAR_FIELD_OVERRIDE',
             subCode: key,
             location: overrideLocation,
-            issueMessage: `Sidecar key defined in ${path} overrides previous value (${
+            issueMessage: `Sidecar key defined in ${overrideLocation} overrides previous value (${
               json[key]
-            }) from ${overrideLocation}`,
+            }) from ${path}`,
           })
         }
       }
