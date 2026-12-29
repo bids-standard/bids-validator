@@ -381,17 +381,16 @@ export function evalIndexColumns(
 
   const rowCount = (context.columns[index_columns[0]] as string[])?.length || 0
   for (let i = 0; i < rowCount; i++) {
-    let indexValue = ''
-    index_columns.map((col: string) => {
-      indexValue = indexValue.concat(
-        (context.columns[col] as string[])?.[i] || '',
-      )
-    })
+    const values = index_columns.map((col: string) =>
+      (context.columns[col] as string[])?.[i] || ''
+    )
+    // Values cannot contain tabs, so joining on tabs keeps ('1', '12') and ('11', '2') distinct
+    const indexValue = values.join('\t')
     if (uniqueIndexValues.has(indexValue)) {
       context.dataset.issues.add({
         code: 'TSV_INDEX_VALUE_NOT_UNIQUE',
         location: context.path,
-        issueMessage: `Row: ${i + 2}, Value: ${indexValue}`,
+        issueMessage: `Row: ${i + 2}, Value: ${values.join(', ')}`,
         rule: schemaPath,
       })
     } else {

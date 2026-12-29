@@ -271,6 +271,34 @@ Deno.test('tables eval* tests', async (t) => {
     )
   })
 
+  await t.step('verify column index with multiple columns', () => {
+    const context = {
+      path: '/sub-01/emg/sub-01_electrodes.tsv',
+      extension: '.tsv',
+      sidecar: {},
+      columns: new ColumnsMap(Object.entries({
+        name: ['1', '11', '1'],
+        group: ['12', '2', '2'],
+      })),
+      dataset: { issues: new DatasetIssues() },
+    }
+    const rule = {
+      selectors: [],
+      columns: { name__electrodes: 'required', group__emg: 'recommended' },
+      index_columns: ['name__electrodes', 'group__emg'],
+    }
+    // @ts-expect-error partial context and rule
+    evalIndexColumns(rule, context, schema, 'rules.tabular_data.emg.EMGElectrodes')
+    assertEquals(context.dataset.issues.size, 0)
+
+    context.columns['name'] = ['1', '11', '11']
+    // @ts-expect-error partial context and rule
+    evalIndexColumns(rule, context, schema, 'rules.tabular_data.emg.EMGElectrodes')
+    const issues = context.dataset.issues.get({ code: 'TSV_INDEX_VALUE_NOT_UNIQUE' })
+    assertEquals(issues.length, 1)
+    assertEquals(issues[0].issueMessage, 'Row: 4, Value: 11, 2')
+  })
+
   await t.step('verify not allowed additional columns', () => {
     const context = {
       path: '/sub-01/sub-01_scans.tsv',
