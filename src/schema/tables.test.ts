@@ -223,6 +223,43 @@ Deno.test('tables eval* tests', async (t) => {
     assertEquals(issues[0].issueMessage, "'89+'")
   })
 
+  await t.step('suggest a unique Levels key for a description or term URL', () => {
+    const uri = 'https://w3id.org/sstim/vocab#modalityAuditory'
+    const levels = {
+      A: { Description: 'Auditory cue', TermURL: uri },
+      V: 'Visual cue',
+      X: { Description: 'Other' },
+      Y: 'Other',
+    }
+    const rule = schemaDefs.rules.tabular_data.modality_agnostic.Participants
+    const cases = [
+      [uri, 'A'],
+      ['Auditory cue', 'A'],
+      ['Visual cue', 'V'],
+      ['Other', null],
+      ['Unknown', null],
+    ]
+    for (const [value, key] of cases) {
+      const context = {
+        path: '/participants.tsv',
+        extension: '.tsv',
+        sidecar: { preferred_cue: { Levels: levels } },
+        sidecarKeyOrigin: { preferred_cue: '/participants.json' },
+        columns: new ColumnsMap(Object.entries({
+          participant_id: ['sub-01', 'sub-02', 'sub-03'],
+          preferred_cue: ['A', 'n/a', value],
+        })),
+        dataset: { issues: new DatasetIssues() },
+      }
+      evalColumns(rule, context, schema, 'rules.tabular_data.modality_agnostic.Participants')
+      const issues = context.dataset.issues.get({ code: 'TSV_VALUE_INCORRECT_TYPE' })
+      assertEquals(issues.length, 1)
+      assertEquals(issues[0].line, 4)
+      const hint = key ? `, did you mean the Levels key '${key}'?` : ''
+      assertEquals(issues[0].issueMessage, `'${value}'${hint}`)
+    }
+  })
+
   await t.step('verify column ordering', () => {
     const context = {
       path: '/sub-01/sub-01_scans.tsv',
