@@ -191,6 +191,21 @@ function checkValue(value: string, spec: ValueSpec): boolean {
   return true
 }
 
+/* A description or term URL can identify more than one code. Only suggest a unique match. */
+function levelHint(value: string, levels: ColumnDefinition['Levels'], spec: ValueSpec): string {
+  if (!levels || !spec.levels || spec.levels.includes(value)) return ''
+
+  const matches = spec.levels.filter((code) => {
+    const level = levels[code]
+    if (typeof level === 'string') return level === value
+    if (!level || typeof level !== 'object') return false
+    return ('Description' in level && level.Description === value) ||
+      ('TermURL' in level && level.TermURL === value)
+  })
+  if (matches.length !== 1 || !checkValue(matches[0], spec)) return ''
+  return `, did you mean the Levels key '${matches[0]}'?`
+}
+
 /* Utility functions for working with column rules */
 function getRequirement(rule: ColumnRule, name: string): string {
   if (name in rule.columns) {
@@ -297,8 +312,10 @@ export function evalColumns(
           }
           continue
         }
-        const issueMessage = `'${value}'` +
-          (value.match(/^\s*(NA|na|nan|NaN|n\/a)\s*$/) ? ", did you mean 'n/a'?" : '')
+        const hint = value.match(/^\s*(NA|na|nan|NaN|n\/a)\s*$/)
+          ? ", did you mean 'n/a'?"
+          : levelHint(value, sidecarDef?.Levels, spec)
+        const issueMessage = `'${value}'${hint}`
         context.dataset.issues.add({
           ...issue,
           code: 'TSV_VALUE_INCORRECT_TYPE',
