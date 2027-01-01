@@ -232,13 +232,14 @@ Deno.test('tables eval* tests', async (t) => {
       Y: 'Other',
     }
     const rule = schemaDefs.rules.tabular_data.modality_agnostic.Participants
-    for (const [value, key] of [
+    const cases = [
       [uri, 'A'],
       ['Auditory cue', 'A'],
       ['Visual cue', 'V'],
       ['Other', null],
       ['Unknown', null],
-    ]) {
+    ]
+    for (const [value, key] of cases) {
       const context = {
         path: '/participants.tsv',
         extension: '.tsv',
